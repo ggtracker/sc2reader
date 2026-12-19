@@ -52,6 +52,10 @@ class SelectionTracker:
     def handleSetControlGroupEvent(self, event, replay):
         event.player.selection[event.control_group] = event.player.selection[10]
 
+    def handleDeleteControlGroupEvent(self, event, replay):
+        # The active selection and other groups may share the old list.
+        event.player.selection[event.control_group] = []
+
     def handleAddToControlGroupEvent(self, event, replay):
         selection = event.player.selection[event.control_group]
         new_selection, error = self._deselect(

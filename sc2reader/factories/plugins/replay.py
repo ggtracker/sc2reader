@@ -5,6 +5,7 @@ from sc2reader import log_utils
 from sc2reader.utils import Length
 from sc2reader.factories.plugins.utils import (
     PlayerSelection,
+    UnitSelection,
     GameState,
     JSONDateEncoder,
     plugin,
@@ -165,6 +166,10 @@ def SelectionTracker(replay):
                     logger.info(
                         f"[{Length(seconds=event.second)}] {person.name} set hotkey {event.hotkey} to current selection"
                     )
+
+            elif event.name == "DeleteControlGroupEvent":
+                selections = player_selections[event.frame]
+                selections[event.control_group] = UnitSelection()
 
             elif event.name == "AddToControlGroupEvent":
                 selections = player_selections[event.frame]
