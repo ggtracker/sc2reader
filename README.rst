@@ -171,7 +171,7 @@ If you are loading a lot of remote resources, you'll want to enable caching for 
 You can set these from inside your script with the following code **BEFORE** importing the sc2reader module::
 
     os.environ['SC2READER_CACHE_DIR'] = "path/to/local/cache"
-    os.environ['SC2READER_CACHE_MAX_SIZE'] = 100
+    os.environ['SC2READER_CACHE_MAX_SIZE'] = "100"
 
     # if you have imported sc2reader anywhere already this won't work
     import sc2reader
