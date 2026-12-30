@@ -766,6 +766,26 @@ class TestReplays(unittest.TestCase):
             event._str_prefix(),
         )
 
+    def test_replay_without_cache_handles(self):
+        # A game started through the API: no cache handles, no attribute events,
+        # and the name of the player in place of the toon handle.
+        replay = sc2reader.load_replay(
+            "test_replays/5.0.15/no_cache_handles.SC2Replay", debug=True
+        )
+        self.assertEqual(replay.map_name, "Acropolis LE")
+        self.assertEqual(replay.region, "")
+        self.assertEqual(replay.map_hash, "")
+        self.assertEqual(
+            [(p.name, p.play_race, p.result, p.toon_id) for p in replay.players],
+            [
+                ("CheeseCannon", "Protoss", "Win", 0),
+                ("A.I. 1 (Medium)", "Protoss", "Loss", 0),
+            ],
+        )
+        self.assertEqual(replay.winner.number, 1)
+        self.assertEqual(replay.expansion, "LotV")
+        self.assertIn("Probe", [unit.name for unit in replay.players[0].units])
+
 
 class TestGameEngine(unittest.TestCase):
     class TestEvent:
