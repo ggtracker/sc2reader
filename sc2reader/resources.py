@@ -382,9 +382,11 @@ class Replay(Resource):
             return
 
         self.map_name = details["map_name"]
-        self.region = details["cache_handles"][0].server.lower()
-        self.map_hash = details["cache_handles"][-1].hash
-        self.map_file = details["cache_handles"][-1]
+        # Replays of games between AIs can come without any cache handles
+        if details["cache_handles"]:
+            self.region = details["cache_handles"][0].server.lower()
+            self.map_hash = details["cache_handles"][-1].hash
+            self.map_file = details["cache_handles"][-1]
 
         # Expand this special case mapping
         if self.region == "sg":
@@ -406,6 +408,9 @@ class Replay(Resource):
             in dependency_hashes
         ):
             self.expansion = "WoL"
+        elif not dependency_hashes and self.build >= 34784:
+            # Without cache handles only the build can tell the expansion
+            self.expansion = "LotV"
         else:
             self.expansion = ""
 
@@ -427,7 +432,7 @@ class Replay(Resource):
         self.game_length = self.length
         self.real_length = utils.Length(
             seconds=self.length.seconds
-            // GAME_SPEED_FACTOR[self.expansion].get(self.speed, 1.0)
+            // GAME_SPEED_FACTOR.get(self.expansion, {}).get(self.speed, 1.0)
         )
         self.start_time = datetime.fromtimestamp(
             self.unix_timestamp - self.real_length.seconds, timezone.utc
@@ -443,15 +448,13 @@ class Replay(Resource):
         self.map = self.factory.load_map(self.map_file, **self.opt)
 
     def load_players(self):
-        # If we don't at least have details and attributes_events we can go no further
+        # If we don't at least have details and initData we can go no further
         # We can use the backup detail files if the main files have been removed
         if "replay.details" in self.raw_data:
             details = self.raw_data["replay.details"]
         elif "replay.details.backup" in self.raw_data:
             details = self.raw_data["replay.details.backup"]
         else:
-            return
-        if "replay.attributes.events" not in self.raw_data:
             return
         if "replay.initData" in self.raw_data:
             initData = self.raw_data["replay.initData"]
@@ -906,6 +909,7 @@ class Replay(Resource):
         if data := utils.extract_data_file(data_file, self.archive):
             self.raw_data[data_file] = reader(data, self)
         elif self.opt["debug"] and data_file not in [
+            "replay.attributes.events",
             "replay.message.events",
             "replay.tracker.events",
         ]:

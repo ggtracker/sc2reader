@@ -1,5 +1,6 @@
 import hashlib
 import math
+import re
 from collections import namedtuple
 
 from sc2reader import utils, log_utils
@@ -133,7 +134,10 @@ class Entity:
         #: <region_id>-S2-<subregion>-<toon_id>
         self.toon_handle = slot_data["toon_handle"]
 
-        toon_handle = self.toon_handle or "0-S2-0-0"
+        # Replays of games started through the game's API have the player name here
+        toon_handle = self.toon_handle or ""
+        if not re.fullmatch(r"\d+-\w+-\d+-\d+", toon_handle):
+            toon_handle = "0-S2-0-0"
         parts = toon_handle.split("-")
 
         #: The Battle.net region id the entity is registered to
